@@ -45,6 +45,8 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # Image processing for Active Storage variants
 gem "image_processing", "~> 2.2"
+# libvips bindings (no longer pulled in by image_processing 2.x; needs libvips installed)
+gem "ruby-vips", "~> 2.3"
 
 # Clean, structured logging for production
 gem "lograge"
