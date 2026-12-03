@@ -1,9 +1,9 @@
 source "https://rubygems.org"
 
-ruby "3.4.8"
+ruby "3.4.13"
 
 # Core Rails framework
-gem "rails", "~> 8.1.3"
+gem "rails", "~> 8.1.4"
 
 # Database - PostgreSQL adapter
 gem "pg", ">= 1.5"
@@ -44,7 +44,7 @@ gem "dotenv-rails"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # Image processing for Active Storage variants
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 # Clean, structured logging for production
 gem "lograge"

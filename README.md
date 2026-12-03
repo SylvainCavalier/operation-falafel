@@ -20,7 +20,7 @@ A production-ready Rails 8.1 SSR boilerplate: Hotwire (Turbo + Stimulus), Tailwi
 
 ### Prerequisites
 
-- Ruby 3.4.8
+- Ruby 3.4.13
 - PostgreSQL 14+
 - Node.js 22
 
@@ -36,7 +36,7 @@ bin/setup              # installs gems + npm deps, prepares the DB, starts the d
 
 `bin/setup` ends by launching `bin/dev`. Pass `--skip-server` to stop before booting. The app runs at http://localhost:3000.
 
-A development admin (`admin@example.com` / `password123`) is created by `bin/rails db:seed`, giving access to the `/jobs` dashboard.
+A development admin (`admin@example.com` / `password12345`) is created by `bin/rails db:seed`, giving access to the `/jobs` dashboard.
 
 ## 📝 Development
 

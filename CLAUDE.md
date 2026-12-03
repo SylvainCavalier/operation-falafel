@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A **Rails 8.1 SSR boilerplate** (Hotwire + Tailwind + PostgreSQL) used as the starting point for freelance client projects. Clone it, rename the app module, and build on it.
 
-Stack: Rails 8.1.3, Ruby 3.4.8, Node 22, PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild (JS bundling), Propshaft (asset serving), Puma.
+Stack: Rails 8.1.4, Ruby 3.4.13, Node 22, PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild (JS bundling), Propshaft (asset serving), Puma.
 
 Pre-wired: **Devise** auth (`User` with an `admin` boolean), **Pundit** authorization (`ApplicationPolicy`), **Solid Queue/Cache/Cable**, **Mission Control – Jobs** dashboard, **RSpec** + FactoryBot + Cuprite, **RuboCop omakase**, GitHub Actions CI.
 
@@ -42,11 +42,11 @@ npm run build && npm run build:css         # production asset bundles
 
 **Solid stack (single database)** — Solid Queue, Solid Cache and Solid Cable all run on the **primary** Postgres (no separate queue/cache/cable databases), so the app deploys to a single Postgres on Heroku/Scalingo. Their tables are created by regular migrations (`db/migrate/*_create_solid_*`), not separate schema files. Active Job uses `:solid_queue` in production only (development stays on `:async`/memory). Don't reintroduce `connects_to` overrides in `cache.yml`/`cable.yml`/`production.rb`.
 
-**Jobs dashboard** — Mission Control is mounted at `/jobs`, restricted in `config/routes.rb` to signed-in admins via a Devise `authenticate :user, ->(u){ u.admin? }` constraint (non-admins get 404). `db:seed` creates `admin@example.com` / `password123` in development.
+**Jobs dashboard** — Mission Control is mounted at `/jobs`, restricted in `config/routes.rb` to signed-in admins via a Devise `authenticate :user, ->(u){ u.admin? }` constraint (non-admins get 404). `db:seed` creates `admin@example.com` / `password12345` in development.
 
 **Auth & authz** — Devise `User` (modules: database_authenticatable, registerable, recoverable, rememberable, validatable). Styled Devise views live in `app/views/devise/`. `ApplicationController` includes `Pundit::Authorization` and rescues `Pundit::NotAuthorizedError`. Write policies in `app/policies/`.
 
-**Security headers** — CSP is configured natively in `config/initializers/content_security_policy.rb` (nonce-based for inline script/style; the `secure_headers` gem was removed). `rack-attack` is bundled but not yet configured.
+**Security headers** — CSP is configured natively in `config/initializers/content_security_policy.rb` (nonce-based for inline script/style; the `secure_headers` gem was removed). The policy is strict same-origin (`frame-ancestors 'none'`): whitelist third-party hosts explicitly per project. `rack-attack` is configured in `config/initializers/rack_attack.rb` (per-IP flood limit + throttles on Devise sign-in / sign-up / password reset). Devise runs in `paranoid` mode (no account enumeration) with a 12-character minimum password.
 
 ## CI
 

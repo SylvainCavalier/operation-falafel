@@ -2,22 +2,29 @@
 
 # Application-wide Content Security Policy (replaces the secure_headers gem).
 # See https://guides.rubyonrails.org/security.html#content-security-policy-header
-# Tighten these directives per project (e.g. add CDN/analytics hosts).
+#
+# Strict by default: everything is same-origin. Whitelist third-party hosts
+# explicitly per project (CDN, analytics, embeds) instead of loosening to :https.
 Rails.application.configure do
   config.content_security_policy do |policy|
-    policy.default_src :self, :https
-    policy.font_src    :self, :https, :data
-    policy.img_src     :self, :https, :data
-    policy.object_src  :none
-    policy.script_src  :self, :https
-    policy.style_src   :self, :https
-    # Allow @vite/websocket-style live connections only if you add a bundler dev server.
-    # policy.connect_src :self, :https
+    policy.default_src     :self
+    policy.font_src        :self, :data
+    policy.img_src         :self, :data, :blob
+    policy.object_src      :none
+    policy.script_src      :self
+    policy.style_src       :self
+    policy.connect_src     :self
+    policy.frame_src       :self
+    policy.frame_ancestors :none
+    policy.base_uri        :self
+    policy.form_action     :self
     # policy.report_uri "/csp-violation-report-endpoint"
   end
 
-  # Use nonces for inline <script>/<style> (Turbo and importmap tags pick these up).
-  config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
+  # Use nonces for inline <script>/<style> (Turbo picks them up from csp_meta_tag).
+  # Random, stable for the session (Turbo Drive keeps the first page's nonce), and
+  # never derived from the session id (which is blank until the session is loaded).
+  config.content_security_policy_nonce_generator = ->(request) { request.session[:csp_nonce] ||= SecureRandom.base64(16) }
   config.content_security_policy_nonce_directives = %w[script-src style-src]
 
   # Set to true to only report violations (no enforcement) while tuning the policy.
