@@ -3,6 +3,8 @@
 
 CI.run do
   step "Setup", "bin/setup --skip-server"
+  # Built assets are gitignored: request specs need them to render layouts.
+  step "Assets: build", "npm run build && npm run build:css"
 
   step "Style: RuboCop", "bin/rubocop --no-server"
 
