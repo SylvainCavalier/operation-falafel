@@ -1,1 +1,78 @@
 @import "tailwindcss";
+
+/*
+ * Fonts, self-hosted (the CSP allows same-origin fonts only), subset to Latin.
+ * Both are under the SIL Open Font License (see app/assets/fonts). The game canvas
+ * uses the same faces (see game.js).
+ */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("PlusJakartaSans-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("PlusJakartaSans-Italic-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("BebasNeue-Regular.woff2") format("woff2");
+}
+
+/* Blue, white and bright pink, the same as INK and PINK in game.js. No rounded corners. */
+@theme {
+  --color-ink: #00329e;
+  --color-brand-50: #eef2fb;
+  --color-brand-500: #00329e;
+  --color-accent: #f90290;
+  --color-paper: #ffffff;
+  --font-sans: "Plus Jakarta Sans", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+@layer components {
+  /* A line of display type on its own flat block. */
+  .cartouche {
+    @apply inline-block bg-accent px-[0.16em] pt-[0.07em] font-display leading-[0.95] font-normal tracking-normal text-white uppercase;
+    font-synthesis: none;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+  }
+  .btn-ghost { @apply bg-white text-ink ring-1 ring-ink/30 ring-inset hover:bg-brand-50; }
+  /* Touch targets stay 44px high on phones; the compact size is for pointer screens. */
+  .btn-sm { @apply min-h-11 px-3.5 py-1.5 text-xs md:min-h-9; }
+
+  .section-title {
+    @apply font-display text-3xl text-balance leading-none font-normal tracking-normal text-ink uppercase sm:text-4xl;
+    font-synthesis: none;
+  }
+  .eyebrow { @apply text-xs font-bold tracking-widest text-ink uppercase; }
+  .eyebrow + .section-title { @apply mt-1.5; }
+
+  .field-label { @apply block text-sm font-semibold text-ink; }
+  .field-hint { @apply mt-1 text-xs text-ink/70; }
+  .field-input {
+    @apply mt-1.5 block w-full border border-ink/40 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+  }
+
+  .notice { @apply border-l-4 border-accent bg-brand-50 p-4 text-sm font-semibold text-ink; }
+}

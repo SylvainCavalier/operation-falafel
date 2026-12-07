@@ -25,13 +25,14 @@ class Rack::Attack
     end
   end
 
-  # Sign-ups and password reset requests per IP (mail bombing / mass account creation).
-  throttle("signups/ip", limit: 5, period: 10.minutes) do |req|
-    req.ip if req.post? && req.path == "/users"
-  end
-
+  # Password reset requests per IP (mail bombing).
   throttle("password_resets/ip", limit: 5, period: 10.minutes) do |req|
     req.ip if req.post? && req.path == "/users/password"
+  end
+
+  # Leaderboard submissions per IP. Generous: many players may share one address (same Wi-Fi).
+  throttle("scores/ip", limit: 120, period: 5.minutes) do |req|
+    req.ip if req.post? && req.path == "/scores"
   end
 
   self.throttled_responder = lambda do |request|

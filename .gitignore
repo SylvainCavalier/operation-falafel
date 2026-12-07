@@ -34,6 +34,16 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+/config/credentials/*.key
+
+# Never commit keys, certificates or database dumps.
+*.pem
+*.p12
+*.dump
+*.sql
+*.sql.gz
+*.pgdump
+.DS_Store
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

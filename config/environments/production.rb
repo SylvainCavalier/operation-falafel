@@ -65,7 +65,7 @@ Rails.application.configure do
   # Single-database setup: Solid Queue runs on the primary database, so no
   # connects_to override here (see db/migrate/*_create_solid_queue_tables.rb).
   config.active_job.queue_adapter = :solid_queue
-  # config.active_job.queue_name_prefix = "boilerplate_rails_production"
+  # config.active_job.queue_name_prefix = "operation_falafel_production"
 
   config.action_mailer.perform_caching = false
 

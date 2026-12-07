@@ -45,6 +45,7 @@ RSpec.configure do |config|
 
   # FactoryBot: call create/build/build_stubbed without the FactoryBot. prefix.
   config.include FactoryBot::Syntax::Methods
+  config.include ActiveSupport::Testing::TimeHelpers
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

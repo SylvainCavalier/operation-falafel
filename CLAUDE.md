@@ -4,13 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A **Rails 8.1 SSR boilerplate** (Hotwire + Tailwind + PostgreSQL) used as the starting point for freelance client projects. Clone it, rename the app module, and build on it.
+**Opération Falafel**: a satirical arcade mini-game (canvas, French UI) with a public leaderboard. A standalone application: its own code, database and domain, nothing shared with any other app.
 
-Stack: Rails 8.1.4, Ruby 3.4.13, Node 22, PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild (JS bundling), Propshaft (asset serving), Puma.
+Stack: Rails 8.1.4, Ruby 3.4.13, Node 22, PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild (JS bundling), Propshaft (asset serving), Puma. Built from the `boilerplate-rails` template: Devise, Pundit, Solid Queue/Cache/Cable, Mission Control, RSpec + FactoryBot + Cuprite, RuboCop omakase.
 
-Pre-wired: **Devise** auth (`User` with an `admin` boolean), **Pundit** authorization (`ApplicationPolicy`), **Solid Queue/Cache/Cable**, **Mission Control – Jobs** dashboard, **RSpec** + FactoryBot + Cuprite, **RuboCop omakase**, GitHub Actions CI.
+Conventions: code, comments and commits in English; user-facing copy in French.
 
-The app module is `BoilerplateRails` in `config/application.rb` — rename it when starting a real project.
+## The game
+
+- `GameController#show` is the home page (`/`). It only serves the page: the game runs client-side.
+- `app/javascript/game.js` is a standalone esbuild entry (plain canvas, no Stimulus), loaded through `content_for :head`. It reads the sprite and sound URLs from `data-game-assets` on the page.
+- Sprites are in `app/assets/images/game/`, sounds in `app/assets/sounds/game/` (AI-generated caricatures and sounds, as the footer says).
+- **Leaderboard without accounts**: the player types a pseudo under the game (kept in `localStorage` with their best score); at game over `game.js` posts pseudo, score and token to `POST /scores` (`ScoresController`), which answers with a Turbo Stream replacing `#leaderboard`. `Score` holds one line per pseudo (`pseudo_key`, case-insensitive) and only ever raises its score. Nothing else is stored: no email, no IP, no cookie-based identity.
+- **Score check** (`GameRun`): the page carries a signed token with its issue time; a score is accepted only if it could have been earned in the time elapsed, and a token is spent by the score it saves (marker in `Rails.cache`, so single use is only enforced with a real cache store, i.e. Solid Cache in production). Client scores are never fully trustworthy: the leaderboard must not award anything.
+- **Pseudos** are 2 to 20 letters, digits, spaces, `_` or `-` (`Score::PSEUDO_FORMAT`), always rendered escaped. `PseudoFilter` refuses the obvious insults and slurs (accents, look-alike digits, spacing and repeated letters are flattened first; short ambiguous words only match as whole words). It is a first filter, not moderation: the team removes entries with `bin/rails scores:remove PSEUDO=…` (`scores:list` shows the board). Extend the word lists together with `spec/models/pseudo_filter_spec.rb`.
+- Rate limit on `POST /scores` in `config/initializers/rack_attack.rb`, generous on purpose (players on one Wi-Fi share an address).
+- Colours and fonts (`INK`, `PINK`, Bebas Neue, Plus Jakarta Sans, self-hosted in `app/assets/fonts/`) are declared both in `application.tailwind.css` and in `game.js`: keep them in step.
+- No public sign-up: `User` has no `:registerable`. Accounts are only for the team (admin flag, `/jobs` dashboard) and are created from the console.
 
 ## Commands
 
@@ -44,9 +54,9 @@ npm run build && npm run build:css         # production asset bundles
 
 **Jobs dashboard** — Mission Control is mounted at `/jobs`, restricted in `config/routes.rb` to signed-in admins via a Devise `authenticate :user, ->(u){ u.admin? }` constraint (non-admins get 404). `db:seed` creates `admin@example.com` / `password12345` in development.
 
-**Auth & authz** — Devise `User` (modules: database_authenticatable, registerable, recoverable, rememberable, validatable). Styled Devise views live in `app/views/devise/`. `ApplicationController` includes `Pundit::Authorization` and rescues `Pundit::NotAuthorizedError`. Write policies in `app/policies/`.
+**Auth & authz** — Devise `User` (modules: database_authenticatable, recoverable, rememberable, validatable; no public registration). Styled Devise views live in `app/views/devise/`. `ApplicationController` includes `Pundit::Authorization` and rescues `Pundit::NotAuthorizedError`. Write policies in `app/policies/`.
 
-**Security headers** — CSP is configured natively in `config/initializers/content_security_policy.rb` (nonce-based for inline script/style; the `secure_headers` gem was removed). The policy is strict same-origin (`frame-ancestors 'none'`): whitelist third-party hosts explicitly per project. `rack-attack` is configured in `config/initializers/rack_attack.rb` (per-IP flood limit + throttles on Devise sign-in / sign-up / password reset). Devise runs in `paranoid` mode (no account enumeration) with a 12-character minimum password.
+**Security headers** — CSP is configured natively in `config/initializers/content_security_policy.rb` (nonce-based for inline script/style; the `secure_headers` gem was removed). The policy is strict same-origin (`frame-ancestors 'none'`): whitelist third-party hosts explicitly per project. `rack-attack` is configured in `config/initializers/rack_attack.rb` (per-IP flood limit + throttles on Devise sign-in / password reset). Devise runs in `paranoid` mode (no account enumeration) with a 12-character minimum password.
 
 ## CI
 

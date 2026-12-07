@@ -1,0 +1,38 @@
+<% content_for :head do %>
+  <%= javascript_include_tag "game", "data-turbo-track": "reload", type: "module" %>
+<% end %>
+
+<%
+  assets = {
+    images: %w[hero hero_windup hero_release hero_67a hero_67b melenchon lepen macron riner falafel cactus].index_with { |name| image_path("game/#{name}.png") }
+                                                         .merge("background" => image_path("game/background.webp")),
+    sounds: %w[throw hit sting stomp aura gameover music].index_with { |name| asset_path("game/#{name}.mp3") }
+  }
+%>
+
+<section class="mx-auto max-w-3xl" data-game data-game-assets="<%= assets.to_json %>" data-game-score-url="<%= scores_path %>">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow">Mini-jeu satirique</p>
+      <h1 class="section-title">Opération Falafel</h1>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost shrink-0" data-game-mute aria-pressed="false">Son activé</button>
+  </div>
+
+  <canvas class="-mx-4 mt-4 block aspect-[3/2] w-[calc(100%+2rem)] max-w-none sm:mx-0 sm:w-full touch-none bg-ink select-none" data-game-canvas
+          role="img" aria-label="Jeu d'arcade dans la cour de l'Élysée : le candidat lance des falafels sur des adversaires caricaturés qui approchent des deux côtés."></canvas>
+
+  <p class="mt-3 text-sm text-ink/70">
+    Touchez à gauche ou à droite de l'écran (ou les flèches du clavier) pour lancer un falafel de ce côté.
+    Les deux cactus du QG vous protègent une fois chacun. Quand le judoka arrive, tapotez le plus vite possible pour lui résister. Lui tenir tête débloque l'attaque spéciale « Aura farming » (bouton en haut de l'écran, ou flèche du haut), qui fait fuir tout le monde. Sur téléphone, le mode paysage est plus confortable.
+  </p>
+
+  <h2 class="section-title mt-8">Classement</h2>
+  <div class="mt-3">
+    <label class="field-label" for="pseudo">Votre pseudo</label>
+    <input type="text" id="pseudo" class="field-input max-w-xs" data-game-pseudo maxlength="<%= Score::PSEUDO_LENGTH.max %>" autocomplete="nickname" autocapitalize="off" spellcheck="false">
+    <p class="field-hint">Pas de compte à créer : indiquez un pseudo et votre score est enregistré à la fin de chaque partie. Seuls le pseudo et le score sont conservés.</p>
+  </div>
+
+  <%= render "game/leaderboard" %>
+</section>

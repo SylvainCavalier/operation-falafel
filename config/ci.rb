@@ -1,5 +1,5 @@
 # Run using bin/ci (locally and in CI - see .github/workflows/ci.yml).
-# Adapted to this boilerplate's stack: esbuild (no importmap) + RSpec.
+# Adapted to this stack: esbuild (no importmap) + RSpec.
 
 CI.run do
   step "Setup", "bin/setup --skip-server"

@@ -13,15 +13,15 @@ default: &default
 
 development:
   <<: *default
-  database: boilerplate_development
+  database: operation_falafel_development
   sslmode: disable
 
 test:
   <<: *default
-  database: boilerplate_test
+  database: operation_falafel_test
   sslmode: disable
 
 production:
   <<: *default
-  database: <%= ENV.fetch("DB_NAME", "boilerplate_production") %>
+  database: <%= ENV.fetch("DB_NAME", "operation_falafel_production") %>
   sslmode: require

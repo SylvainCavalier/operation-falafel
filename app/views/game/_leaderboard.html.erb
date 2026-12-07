@@ -1,0 +1,20 @@
+<%# Replaced by a Turbo Stream after each submitted score; game.js reads the token from it. %>
+<section id="leaderboard" class="mt-6" data-game-leaderboard data-token="<%= @run_token %>">
+  <% if @message %>
+    <p class="notice" role="status"><%= @message %></p>
+  <% end %>
+
+  <% if @ranked.any? %>
+    <ol class="mt-4 divide-y divide-ink/10 bg-white ring-1 ring-ink/15">
+      <% @ranked.each_with_index do |entry, index| %>
+        <li class="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 <%= "bg-brand-50" if entry == @entry %>">
+          <span class="w-8 text-center font-display text-2xl <%= index < 3 ? "text-accent" : "text-ink/40" %>"><%= index + 1 %></span>
+          <span class="min-w-0 flex-1 truncate font-bold"><%= entry.pseudo %></span>
+          <span class="font-extrabold text-ink"><%= entry.score %></span>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="mt-4 bg-white p-5 text-sm text-ink/70 ring-1 ring-ink/15">Le classement est encore vide. À vous d'ouvrir le bal !</p>
+  <% end %>
+</section>
