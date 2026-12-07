@@ -68,4 +68,8 @@ Per the user's global workflow: write and run tests **after** finishing a featur
 
 ## Deployment
 
-Heroku by default; Scalingo when French hosting is required (both CLIs available locally). Buildpack deploy uses `Procfile` (`release: rails db:prepare`, `web: puma`, `worker: bin/jobs`). A `Dockerfile` is also maintained. Production env vars: `DB_*`, `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`), `APP_HOST` (mailer URLs), `MISSION_CONTROL_JOBS_*` is no longer needed (admin-gated). See `.env.example`. Lograge gives structured logs; `/up` is the health endpoint.
+- **Hosting**: Heroku, app `operation-falafel`, region `eu`, Heroku Postgres (`essential-0`). Git remote `heroku` (`git push heroku master` deploys); `origin` is the public GitHub repository, so never commit anything secret. Use the `heroku -a operation-falafel` CLI for logs, config and one-off commands (`heroku run:detached … ` then `heroku logs --dyno run` when the attached console times out).
+- **Build**: buildpacks `heroku/nodejs` then `heroku/ruby`; `NPM_CONFIG_PRODUCTION=false` keeps esbuild (a dev dependency) for `assets:precompile`. `Procfile`: `release` runs `db:prepare`, `web` is Puma. The `worker` process (Solid Queue) is declared but not scaled: the game has no background job.
+- **Domain**: `operationfalafel.eu` and `www.operationfalafel.eu` (Heroku automated certificates). `APP_HOST` holds the main hostname.
+- **Config vars**: `SECRET_KEY_BASE`, `DATABASE_URL` (set by the add-on), `APP_HOST`, `RAILS_ENV`, `NPM_CONFIG_PRODUCTION`. No outgoing email is configured: Devise password-reset emails cannot be sent.
+- Commits are authored as Sylvain Cavalier (repo-local `user.name`).
