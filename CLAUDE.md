@@ -68,6 +68,8 @@ Per the user's global workflow: write and run tests **after** finishing a featur
 
 ## Deployment
 
+**Switched off since 2026-12-08** to cost nothing while the game is not hosted here: dynos scaled to 0, maintenance mode on, Postgres add-on destroyed (it was empty). The app, its config vars and its domains are kept. To bring it back: `heroku addons:create heroku-postgresql:essential-0`, `heroku ps:scale web=1`, `heroku maintenance:off`, then redeploy or run `bin/rails db:prepare` (all with `-a operation-falafel`).
+
 - **Hosting**: Heroku, app `operation-falafel`, region `eu`, Heroku Postgres (`essential-0`). Git remote `heroku` (`git push heroku master` deploys); `origin` is the public GitHub repository, so never commit anything secret. Use the `heroku -a operation-falafel` CLI for logs, config and one-off commands (`heroku run:detached … ` then `heroku logs --dyno run` when the attached console times out).
 - **Build**: buildpacks `heroku/nodejs` then `heroku/ruby`; `NPM_CONFIG_PRODUCTION=false` keeps esbuild (a dev dependency) for `assets:precompile`. `Procfile`: `release` runs `db:prepare`, `web` is Puma. The `worker` process (Solid Queue) is declared but not scaled: the game has no background job.
 - **Domain**: `operationfalafel.eu` and `www.operationfalafel.eu` (Heroku automated certificates). `APP_HOST` holds the main hostname.
